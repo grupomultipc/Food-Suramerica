@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Comidas · Sudamérica</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:#f0ede8;min-height:100vh;color:#1a1a1a}
+.hero{background:#1a1a1a;color:#fff;padding:2rem 1.5rem 1.5rem;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=60') center/cover;opacity:.18}
+.hero-content{position:relative;z-index:1}
+.hero h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.hero p{font-size:13px;opacity:.7;margin-bottom:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.1);border-radius:10px;padding:.6rem .75rem;text-align:center}
+.stat-val{font-size:17px;font-weight:600}
+.stat-label{font-size:10px;opacity:.6;margin-top:2px}
+
+.filters{padding:1rem 1.5rem .5rem;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter-btn{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1.5px solid #ccc;background:#fff;color:#555;cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;transition:all .15s}
+.filter-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+
+.section-label{padding:.75rem 1.5rem .4rem;font-size:11px;font-weight:600;color:#999;letter-spacing:.06em;text-transform:uppercase}
+
+.cards-grid{padding:0 1rem 1rem;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.cards-grid{grid-template-columns:1fr}}
+
+.card{background:#fff;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid #e8e5e0;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:#bbb}
+.card.hidden{display:none}
+.card-img{width:100%;height:130px;object-fit:cover;background:#e8e5e0;display:block}
+.card-img-placeholder{width:100%;height:130px;display:flex;align-items:center;justify-content:center;font-size:48px}
+.card-body{padding:.85rem}
+.card-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:20px;margin-bottom:6px}
+.tag-desayuno{background:#FFF3E0;color:#E65100}
+.tag-cena{background:#E3F2FD;color:#0D47A1}
+.tag-opcion{background:#E8F5E9;color:#1B5E20}
+.card-name{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;line-height:1.3}
+.card-place{font-size:11px;color:#888;display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.card-place i{font-size:12px}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #f0ede8}
+.card-price{font-size:13px;font-weight:600;color:#1a6b2a}
+.card-dist{font-size:10px;color:#aaa;display:flex;align-items:center;gap:3px}
+
+.note-banner{margin:0 1rem .75rem;background:#FFF8E1;border-radius:10px;padding:.75rem 1rem;font-size:12px;color:#7a5200;display:flex;gap:8px;align-items:flex-start;border:1px solid #FFE082}
+.note-banner i{font-size:16px;flex-shrink:0;margin-top:1px;color:#F9A825}
+
+.exchange-section{margin:0 1rem 1rem;background:#fff;border-radius:14px;border:1px solid #e8e5e0;overflow:hidden}
+.exchange-header{padding:.85rem 1rem;border-bottom:1px solid #e8e5e0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.exchange-rows{display:grid;grid-template-columns:1fr 1fr 1fr}
+.ex-cell{padding:.6rem .85rem;font-size:12px;border-right:1px solid #f0ede8}
+.ex-cell:last-child{border-right:none}
+.ex-label{color:#999;font-size:10px;margin-bottom:2px}
+.ex-val{font-weight:600;color:#1a1a1a}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;overflow-y:auto}
+.overlay.open{display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;margin-top:auto}
+.modal-img{width:100%;height:220px;object-fit:cover;display:block}
+.modal-img-ph{width:100%;height:220px;display:flex;align-items:center;justify-content:center;font-size:80px;background:#f0ede8}
+.modal-body{padding:1.25rem 1.5rem 2rem}
+.modal-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;padding:4px 10px;border-radius:20px;margin-bottom:10px}
+.modal-name{font-size:20px;font-weight:700;color:#1a1a1a;margin-bottom:6px;line-height:1.3}
+.modal-desc{font-size:14px;color:#555;line-height:1.6;margin-bottom:1.25rem}
+.modal-info{display:flex;flex-direction:column;gap:8px;margin-bottom:1.25rem}
+.minfo-row{display:flex;align-items:flex-start;gap:10px;font-size:13px}
+.minfo-row i{font-size:16px;color:#999;margin-top:1px;flex-shrink:0}
+.minfo-row span{color:#444;line-height:1.4}
+.minfo-row span b{color:#1a1a1a;font-weight:600}
+.modal-price-box{background:#f0ede8;border-radius:12px;padding:1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.mprice-label{font-size:12px;color:#888}
+.mprice-val{font-size:18px;font-weight:700;color:#1a6b2a}
+.mprice-local{font-size:12px;color:#999;margin-top:2px}
+.tip-box{background:#EFF8FF;border-radius:10px;padding:.75rem 1rem;font-size:13px;color:#0D47A1;display:flex;gap:8px;align-items:flex-start;border:1px solid #BBDEFB}
+.tip-box i{flex-shrink:0;margin-top:1px;font-size:16px;color:#1565C0}
+.modal-close{width:100%;padding:.9rem;background:#1a1a1a;color:#fff;border:none;font-size:15px;font-weight:600;cursor:pointer;margin-top:1rem;border-radius:12px;letter-spacing:.01em}
+.modal-close:hover{background:#333}
+.modal-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:12px auto 0}
+.country-divider{padding:.5rem 1.5rem .2rem;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#333}
+.bottom-pad{height:2rem}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1>Guía de comidas · Sudamérica</h1>
+    <p>Santiago · Buenos Aires · Iguazú · Río de Janeiro &nbsp;·&nbsp; Jun – Jul</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-val">14</div><div class="stat-label">Opciones</div></div>
+      <div class="stat"><div class="stat-val">$15</div><div class="stat-label">USD máx/persona</div></div>
+      <div class="stat"><div class="stat-val">4</div><div class="stat-label">Países</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all',this)">Todos</button>
+  <button class="filter-btn" onclick="filter('chile',this)">🇨🇱 Chile</button>
+  <button class="filter-btn" onclick="filter('argentina',this)">🇦🇷 Argentina</button>
+  <button class="filter-btn" onclick="filter('iguazu',this)">🌊 Iguazú</button>
+  <button class="filter-btn" onclick="filter('brasil',this)">🇧🇷 Brasil</button>
+  <button class="filter-btn" onclick="filter('desayuno',this)">Desayunos</button>
+  <button class="filter-btn" onclick="filter('cena',this)">Cenas</button>
+</div>
+
+<div class="exchange-section">
+  <div class="exchange-header"><i class="ti ti-currency-dollar" style="font-size:16px"></i> Tasas de cambio · presupuesto $45 USD/grupo</div>
+  <div class="exchange-rows">
+    <div class="ex-cell"><div class="ex-label">Chile</div><div class="ex-val">920 CLP</div><div class="ex-label" style="margin-top:2px">por 1 USD</div></div>
+    <div class="ex-cell"><div class="ex-label">Argentina</div><div class="ex-val">1,480 ARS</div><div class="ex-label" style="margin-top:2px">por 1 USD</div></div>
+    <div class="ex-cell"><div class="ex-label">Brasil</div><div class="ex-val">5.20 BRL</div><div class="ex-label" style="margin-top:2px">por 1 USD</div></div>
+  </div>
+</div>
+
+<div id="alert-cordillera" class="note-banner">
+  <i class="ti ti-alert-triangle"></i>
+  <span><b>Valle Nevado (26 Jun):</b> Los comedores en pistas cuestan $20–40 USD/persona. Llevar sándwiches y snacks comprados la noche anterior en Santiago.</span>
+</div>
+
+<div id="cards-container"></div>
+<div class="bottom-pad"></div>
+
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const meals = [
+  {
+    id:1, country:'chile', type:'desayuno', day:'25 Jun',
+    name:'Completo Italiano',
+    desc:'Salchicha vienesa, tomate fresco en cubos, palta machacada y mayonesa generosa en pan especial. Café con leche largo para acompañar. El desayuno más popular de Chile.',
+    place:'Dominó — Sucursal Centro',
+    address:'Paseo Ahumada 146, Santiago Centro',
+    phone:'+56 2 2698 2531',
+    dist:'5 min caminando de Plaza de Armas',
+    how:'A pie desde el centro histórico',
+    price:'$18 USD',
+    local:'16,500 CLP',
+    tip:'Llegar antes de las 9 AM para evitar la cola del almuerzo. Los completos se acaban rápido.',
+    img:'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=600&q=70',
+    emoji:'🌭'
+  },
+  {
+    id:2, country:'chile', type:'cena', day:'25 Jun',
+    name:'Sándwich de Mechada',
+    desc:'Carne desmechada cocinada por horas a fuego lento en pan frica artesanal. Papas fritas para compartir. Un clásico chileno que no falla.',
+    place:'Fuente Chilena — Pedro de Valdivia',
+    address:'Av. Pedro de Valdivia 0149, Providencia',
+    phone:'+56 2 2236 1421',
+    dist:'15 min en metro desde el centro',
+    how:'Metro Línea 1 → Estación Pedro de Valdivia',
+    price:'$41 USD',
+    local:'37,700 CLP',
+    tip:'Pedir la mechada "con todo" — incluye pebre y ajíes. El pan frica es casero y lo hornean en el día.',
+    img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&q=70',
+    emoji:'🥪'
+  },
+  {
+    id:3, country:'chile', type:'cena', day:'26 Jun',
+    name:'Empanadas de Pino al Horno',
+    desc:'Carne picada gruesa, cebolla, huevo duro y aceituna negra en masa de trigo horneada en horno de barro artesanal. Crocantes por fuera, jugosas por dentro.',
+    place:'Emporio Zunino',
+    address:'Paseo Puente 801, Santiago Centro',
+    phone:'+56 2 2696 4677',
+    dist:'3 min caminando de Plaza de Armas',
+    how:'A pie — ideal para la vuelta desde la cordillera',
+    price:'$15 USD',
+    local:'13,800 CLP',
+    tip:'Pedir 3-4 empanadas por persona. El pino casero es diferente al industrial — preguntar si están recién horneadas.',
+    img:'https://images.unsplash.com/photo-1611143669185-af224c5e3252?w=600&q=70',
+    emoji:'🥟'
+  },
+  {
+    id:4, country:'chile', type:'desayuno', day:'27 Jun',
+    name:'Paila de Huevos',
+    desc:'Huevos revueltos o fritos servidos directamente en sartén de greda (barro cocido), marraqueta tostada con mantequilla y jugo de naranja natural.',
+    place:'Café de la Ópera',
+    address:'Merced 821, Santiago Centro',
+    phone:'+56 2 2633 4734',
+    dist:'8 min caminando de Plaza de Armas',
+    how:'A pie — cerca del Cerro Santa Lucía',
+    price:'$22 USD',
+    local:'20,200 CLP',
+    tip:'El café tiene más de 100 años de historia. El ambiente es tan bueno como la comida. Reservar si van en fin de semana.',
+    img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=70',
+    emoji:'🍳'
+  },
+  {
+    id:5, country:'chile', type:'cena', day:'27 Jun',
+    name:'Chorrillana Tradicional',
+    desc:'Montaña de papas fritas cubiertas con lonjas de carne de vacuno salteada, cebolla frita caramelizada y huevos estrellados. Plato para compartir obligatoriamente.',
+    place:'J.Cruz Santiago',
+    address:'Barrio Bellavista / varias sucursales centro',
+    phone:'Consultar sucursal más cercana',
+    dist:'20 min en metro desde el centro',
+    how:'Metro Línea 5 → Estación Baquedano',
+    price:'$30 USD',
+    local:'27,600 CLP',
+    tip:'Pedir UNA sola chorrillana para los tres — es enorme. Agregar una orden de choripán de entrada.',
+    img:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=70',
+    emoji:'🍟'
+  },
+  {
+    id:6, country:'argentina', type:'desayuno', day:'Diario',
+    name:'Medialunas & Café con Leche',
+    desc:'Tres medialunas de manteca (cruasanes dulces y brillantes) con café con leche en taza grande, o tostadas con dulce de leche. El desayuno porteño por excelencia desde 1858.',
+    place:'Café Tortoni',
+    address:'Av. de Mayo 825, Monserrat, Buenos Aires',
+    phone:'+54 11 4342 4328',
+    dist:'5 min de la Casa Rosada y Plaza de Mayo',
+    how:'A pie — corazón del centro histórico porteño',
+    price:'$12 USD',
+    local:'17,700 ARS',
+    tip:'El café más antiguo de Argentina. Llegar antes de las 9 AM — hay fila desde temprano. Los tangos en vivo son a las noches.',
+    img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&q=70',
+    emoji:'🥐'
+  },
+  {
+    id:7, country:'argentina', type:'cena', day:'Opción 1',
+    name:'Bife a la Parrilla',
+    desc:'Bife de Lomo o Bife de Chorizo a la parrilla con papas fritas crujientes. La experiencia argentina clásica — carne de calidad, fuego de quebracho, sin complicaciones.',
+    place:'Parrilla Peña',
+    address:'Rodríguez Peña 682, San Nicolás, Buenos Aires',
+    phone:'+54 11 4371 3287',
+    dist:'25 min caminando del centro',
+    how:'Taxi 10 min desde Plaza de Mayo · a pie 25 min',
+    price:'$42 USD',
+    local:'62,100 ARS',
+    tip:'Pedir la carne "a punto" (medium). Vienen achuras de entrada (chinchulines, morcilla). Maridaje clásico: Malbec de la casa.',
+    img:'https://images.unsplash.com/photo-1558030006-450675393462?w=600&q=70',
+    emoji:'🥩'
+  },
+  {
+    id:8, country:'argentina', type:'cena', day:'Opción 2',
+    name:'Milanesa Napolitana',
+    desc:'Milanesa gigante de ternera rebozada, cubierta con salsa de tomate casera, jamón cocido y queso derretido. El plato de bodegón porteño más querido.',
+    place:'El Preferido de Palermo',
+    address:'Jorge Luis Borges 2108, Palermo, Buenos Aires',
+    phone:'+54 11 4774 6585',
+    dist:'30 min en subte desde el centro',
+    how:'Subte Línea D → Estación Plaza Italia',
+    price:'$38 USD',
+    local:'56,200 ARS',
+    tip:'Pedir una napolitana para compartir entre dos y una de ternera simple para el tercero. Las porciones son enormes.',
+    img:'https://images.unsplash.com/photo-1619740455993-9d622b5ad83f?w=600&q=70',
+    emoji:'🍖'
+  },
+  {
+    id:9, country:'argentina', type:'cena', day:'Opción 3',
+    name:'Empanadas Argentinas',
+    desc:'Empanadas de carne cortada a cuchillo (jugosas, con cebolla y huevo) y de jamón y queso derretido. 4 unidades por persona es la medida justa.',
+    place:'La Mezzetta',
+    address:'Av. Álvarez Thomas 1321, Colegiales, Buenos Aires',
+    phone:'+54 11 4554 4553',
+    dist:'35 min en subte desde el centro',
+    how:'Subte Línea D → Estación Olleros',
+    price:'$15 USD',
+    local:'22,200 ARS',
+    tip:'La opción más económica de BA. Los ahorros de esta noche se pueden usar para un paseo extra o souvenir.',
+    img:'https://images.unsplash.com/photo-1624300629298-e9de39c13be5?w=600&q=70',
+    emoji:'🥟'
+  },
+  {
+    id:10, country:'iguazu', type:'desayuno', day:'3 Jul',
+    name:'Chipas Calientes & Café',
+    desc:'Panecillos esponjosos horneados de almidón de mandioca y queso paraguay, recién salidos del horno. El snack regional de la triple frontera que enamora a todo el mundo.',
+    place:'Panificadora Bella Vista (BR) / Café París (AR)',
+    address:'Av. Brazil 350, Foz do Iguaçu (Brasil)',
+    phone:'+55 45 3523 1243',
+    dist:'Menos de 10 min de la terminal de buses',
+    how:'A pie desde la terminal hacia las cataratas',
+    price:'$11 USD',
+    local:'57 BRL · 16,200 ARS',
+    tip:'Comprar chipas de más para llevar al Parque Nacional. Se mantienen calientes hasta 2 horas envueltas en papel.',
+    img:'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=70',
+    emoji:'🫓'
+  },
+  {
+    id:11, country:'iguazu', type:'cena', day:'3 Jul',
+    name:'Churrascaria Rodízio',
+    desc:'Buffet libre de carnes variadas (picanha, costilla, fraldinha, cordeiro) traídas en espada a la mesa sin parar. Acompañadas de arroz, frijoles negros, farofa y guarniciones.',
+    place:'Churrascaria do Gaúcho',
+    address:'Av. República Argentina 632, Foz do Iguaçu, Brasil',
+    phone:'+55 45 3574 1515',
+    dist:'10 min en taxi del centro de Foz',
+    how:'Taxi desde el centro · 25 min caminando',
+    price:'$38 USD',
+    local:'195 BRL',
+    tip:'Sistema de indicador: verde = quiero más carne, rojo = pausa. Empezar con las ensaladas liviano para aprovechar las carnes.',
+    img:'https://images.unsplash.com/photo-1544025162-d76594e8cef1?w=600&q=70',
+    emoji:'🍖'
+  },
+  {
+    id:12, country:'brasil', type:'desayuno', day:'Diario',
+    name:'Pão de Queijo & Açaí',
+    desc:'Pan de queso brasileño esponjoso con cobertura crocante, jugo natural de açaí, mango o naranja. O un açaí na tigela (bowl) con granola y banana — perfecto para días de playa.',
+    place:'Big Polis Copacabana',
+    address:'Av. Nossa Sra. de Copacabana 511, Río de Janeiro',
+    phone:'+55 21 2548 1321',
+    dist:'2 min caminando de la playa',
+    how:'A pie — frente al mar de Copacabana',
+    price:'$16 USD',
+    local:'83 BRL',
+    tip:'El açaí na tigela es la opción más energizante para días de sol y turismo intenso. Pedir con banana y mel (miel).',
+    img:'https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600&q=70',
+    emoji:'🧀'
+  },
+  {
+    id:13, country:'brasil', type:'cena', day:'Opción 1',
+    name:'Feijoada Completa',
+    desc:'El plato nacional de Brasil: guiso espeso de frijoles negros con oreja, costilla, pata y lomo de cerdo deshidratado. Arroz blanco, col picada, farofa y rodajas de naranja.',
+    place:'Boteco Belmonte',
+    address:'Praia de Botafogo 400, Botafogo, Río de Janeiro',
+    phone:'+55 21 2552 3349',
+    dist:'20 min en metro de Copacabana',
+    how:'Metro Línea 1 → Estación Botafogo',
+    price:'$42 USD',
+    local:'218 BRL',
+    tip:'La feijoada es tradición del sábado. El boteco incluye cachaça de bienvenida. Pedir caipirinha de maracuyá de acompañamiento.',
+    img:'https://images.unsplash.com/photo-1515443961218-a51367888e4b?w=600&q=70',
+    emoji:'🫘'
+  },
+  {
+    id:14, country:'brasil', type:'cena', day:'Opción 2',
+    name:'Prato Feito (PF)',
+    desc:'El almuerzo del pueblo brasileño: carne asada o pollo frito, arroz blanco, frijoles negros caldosos, papas fritas y farofa de mandioca. Abundante, barato y auténtico.',
+    place:'Cervantes Copacabana',
+    address:'Av. Prado Júnior 335, Copacabana, Río de Janeiro',
+    phone:'+55 21 2275 6147',
+    dist:'8 min caminando de la playa',
+    how:'A pie por Copacabana',
+    price:'$35 USD',
+    local:'182 BRL',
+    tip:'Pedir el "prato do dia" — la opción más fresca del día. Los PF de feijão tropeiro son los mejores de Copacabana.',
+    img:'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600&q=70',
+    emoji:'🍽️'
+  }
+];
+
+const countryLabels = {
+  chile: {flag:'🇨🇱', name:'Santiago, Valle Nevado y Farellones', sub:'25 al 27 de Junio · Chile'},
+  argentina: {flag:'🇦🇷', name:'Buenos Aires', sub:'28 de Junio al 2 de Julio · Argentina'},
+  iguazu: {flag:'🌊', name:'Puerto Iguazú y Foz do Iguaçu', sub:'3 de Julio · Frontera AR/BR'},
+  brasil: {flag:'🇧🇷', name:'Río de Janeiro', sub:'4 al 6 de Julio · Brasil'}
+};
+
+const countryOrder = ['chile','argentina','iguazu','brasil'];
+let currentFilter = 'all';
+
+function tagHTML(type, day){
+  const cls = type === 'desayuno' ? 'tag-desayuno' : type === 'cena' ? 'tag-cena' : 'tag-opcion';
+  const label = type === 'desayuno' ? 'Desayuno' : 'Cena';
+  return `<span class="card-tag ${cls}"><i class="ti ti-${type==='desayuno'?'sunrise':'moon'}" style="font-size:11px"></i>${label} · ${day}</span>`;
+}
+
+function renderCards(){
+  const container = document.getElementById('cards-container');
+  let html = '';
+  let lastCountry = '';
+
+  const filtered = meals.filter(m => {
+    if(currentFilter === 'all') return true;
+    if(currentFilter === 'desayuno') return m.type === 'desayuno';
+    if(currentFilter === 'cena') return m.type === 'cena';
+    return m.country === currentFilter;
+  });
+
+  if(filtered.length === 0){
+    container.innerHTML = '<div style="text-align:center;padding:2rem;color:#999;font-size:14px">Sin resultados para este filtro</div>';
+    return;
+  }
+
+  let groupedByCountry = {};
+  filtered.forEach(m => {
+    if(!groupedByCountry[m.country]) groupedByCountry[m.country] = [];
+    groupedByCountry[m.country].push(m);
+  });
+
+  countryOrder.forEach(country => {
+    if(!groupedByCountry[country]) return;
+    const lbl = countryLabels[country];
+    html += `<div class="country-divider">${lbl.flag} <span>${lbl.name}</span></div>`;
+    html += `<div style="font-size:11px;color:#aaa;padding:0 1.5rem .5rem">${lbl.sub}</div>`;
+    html += '<div class="cards-grid">';
+    groupedByCountry[country].forEach(m => {
+      html += `<div class="card" onclick="openModal(${m.id})">
+        <img class="card-img" src="${m.img}" alt="${m.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="card-img-placeholder" style="display:none">${m.emoji}</div>
+        <div class="card-body">
+          ${tagHTML(m.type, m.day)}
+          <div class="card-name">${m.name}</div>
+          <div class="card-place"><i class="ti ti-map-pin"></i>${m.place.split(' — ')[0]}</div>
+          <div class="card-footer">
+            <span class="card-price">${m.price} grupo</span>
+            <span class="card-dist"><i class="ti ti-walk" style="font-size:11px"></i>${m.dist.split(' ')[0]+' '+m.dist.split(' ')[1]}</span>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+  const alert = document.getElementById('alert-cordillera');
+  alert.style.display = (currentFilter === 'all' || currentFilter === 'chile') ? 'flex' : 'none';
+}
+
+function filter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function openModal(id){
+  const m = meals.find(x => x.id === id);
+  if(!m) return;
+  const tagCls = m.type === 'desayuno' ? 'tag-desayuno' : m.type === 'cena' ? 'tag-cena' : 'tag-opcion';
+  const tagLabel = m.type === 'desayuno' ? 'Desayuno' : 'Cena';
+  const icon = m.type === 'desayuno' ? 'sunrise' : 'moon';
+  document.getElementById('modal-content').innerHTML = `
+    <img class="modal-img" src="${m.img}" alt="${m.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div class="modal-img-ph" style="display:none">${m.emoji}</div>
+    <div class="modal-body">
+      <span class="modal-tag ${tagCls}"><i class="ti ti-${icon}" style="font-size:12px"></i> ${tagLabel} · ${m.day}</span>
+      <div class="modal-name">${m.name}</div>
+      <div class="modal-desc">${m.desc}</div>
+      <div class="modal-info">
+        <div class="minfo-row"><i class="ti ti-map-pin"></i><span><b>${m.place}</b><br>${m.address}</span></div>
+        <div class="minfo-row"><i class="ti ti-walk"></i><span>${m.dist}</span></div>
+        <div class="minfo-row"><i class="ti ti-route"></i><span>${m.how}</span></div>
+        <div class="minfo-row"><i class="ti ti-phone"></i><span>${m.phone}</span></div>
+      </div>
+      <div class="modal-price-box">
+        <div><div class="mprice-label">Costo para 3 personas</div><div class="mprice-val">${m.price}</div><div class="mprice-local">${m.local}</div></div>
+        <div style="font-size:36px">${m.emoji}</div>
+      </div>
+      <div class="tip-box"><i class="ti ti-bulb"></i><span>${m.tip}</span></div>
+      <button class="modal-close" onclick="closeModal()">Cerrar</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e){
+  if(e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+renderCards();
+</script>
+</body>
+</html>
